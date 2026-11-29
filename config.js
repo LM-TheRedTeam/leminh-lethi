@@ -8,6 +8,8 @@ window.WEDDING = {
   guestbookEndpoint: "https://script.google.com/macros/s/AKfycbwZuBh4zuIS2Ddd0RXANc4_lIlUF-Udv97CqEvbNK4sS06-WKFwJj8bm1q_T7qg3LCR2w/exec",
   guestbookDemo: false,
   guestAliases: {
+    "di-ut": "Vợ chồng Dì Út",
+    "cau-vu": "Vợ chồng Cậu Vũ",
     // Bỏ dấu // và sửa tên theo khách mời thật. Ví dụ:
     // "hoang": "Anh Hoàng",
     // "khang": "Anh Khang",
