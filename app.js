@@ -22,7 +22,7 @@ function openInvite(){if(opening||opened)return;opening=true;$('openText').disab
   if(reduced){finish();return;}setTimeout(()=>{document.body.classList.remove('intro-pending');document.body.classList.add('intro-entering');gate.classList.add('opening');},220);setTimeout(finish,780);
 }
 $('openText').onclick=openInvite;
-const params=new URLSearchParams(location.search),guestCode=(params.get('g')||'').trim().toLowerCase(),aliases=c.guestAliases||{},aliasName=Object.prototype.hasOwnProperty.call(aliases,guestCode)?aliases[guestCode]:'',guest=String(params.get('to')||params.get('guest')||aliasName||'').trim().slice(0,100);if(guest){$('guest').hidden=false;$('guest').textContent='Trân trọng kính mời '+guest;$('gateGuest').hidden=false;$('gateGuest').textContent='Trân trọng kính mời '+guest;}
+const params=new URLSearchParams(location.search),guestCode=(params.get('g')||'').trim().toLowerCase(),aliases=c.guestAliases||{},aliasName=Object.prototype.hasOwnProperty.call(aliases,guestCode)?aliases[guestCode]:'',guest=String(params.get('to')||params.get('guest')||aliasName||'').trim().slice(0,100);$('gateGuest').textContent=guest||'Quý khách';if(guest){$('guest').hidden=false;$('guest').textContent='Trân trọng kính mời '+guest;}
 if(c.map)$('map').src=c.map;if(c.directions)$('directions').href=c.directions;
 // Map remains scroll-safe until the visitor explicitly activates it.
 const mapFrame=$('map'),mapActivate=$('mapActivate'),mapLock=$('mapLock'),mapHint=$('mapHint');
