@@ -1,0 +1,18 @@
+---
+layout: null
+---
+[
+{%- assign comma = false -%}
+{%- assign files = site.static_files | sort: "path" -%}
+{%- for file in files -%}
+  {%- assign folder = file.path | slice: 0, 7 -%}
+  {%- assign ext = file.extname | downcase -%}
+  {%- if folder == '/album/' -%}
+    {%- if ext == '.jpg' or ext == '.jpeg' or ext == '.png' or ext == '.webp' or ext == '.avif' or ext == '.gif' -%}
+      {%- if comma -%},{%- endif -%}
+      {{- file.path | remove_first: '/' | jsonify -}}
+      {%- assign comma = true -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+]
