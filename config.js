@@ -19,7 +19,7 @@ window.WEDDING = {
   scrollSpeed: 95,
   scrollDelay: 3000,
   albumAutoplay: 5500,
-  siteUrl: "",
+  siteUrl: "https://lm-theredteam.github.io/leminh-lethi/",
   address: "Nhà Văn Hóa, Ấp Tuyên Nhơn, Xã Thạnh Hóa, Tây Ninh",
   bankAccount: "0511000478176",
   bankName: "Vietcombank",
