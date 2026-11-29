@@ -24,6 +24,21 @@ function openInvite(){if(opening||opened)return;opening=true;$('openText').disab
 $('openText').onclick=openInvite;
 const params=new URLSearchParams(location.search),guestCode=(params.get('g')||'').trim().toLowerCase(),aliases=c.guestAliases||{},aliasName=Object.prototype.hasOwnProperty.call(aliases,guestCode)?aliases[guestCode]:'',guest=String(params.get('to')||params.get('guest')||aliasName||'').trim().slice(0,100);if(guest){$('guest').hidden=false;$('guest').textContent='Trân trọng kính mời '+guest;$('gateGuest').hidden=false;$('gateGuest').textContent='Trân trọng kính mời '+guest;}
 if(c.map)$('map').src=c.map;if(c.directions)$('directions').href=c.directions;
+// Map remains scroll-safe until the visitor explicitly activates it.
+const mapFrame=$('map'),mapActivate=$('mapActivate'),mapLock=$('mapLock'),mapHint=$('mapHint');
+if(mapFrame&&mapActivate&&mapLock&&mapHint){
+  const mapBox=mapFrame.closest('.venue-map');
+  function setMapInteractive(active){
+    mapBox.classList.toggle('map-locked',!active);
+    mapActivate.hidden=active;mapLock.hidden=!active;
+    mapFrame.tabIndex=active?0:-1;
+    mapHint.textContent=active?'Đang tương tác bản đồ · Khóa lại để tiếp tục cuộn thiệp':'Bản đồ Google Maps · Có thể cuộn thiệp bình thường';
+  }
+  setMapInteractive(false);
+  mapActivate.addEventListener('click',()=>{stopAuto();setMapInteractive(true);mapLock.focus({preventScroll:true});});
+  mapLock.addEventListener('click',()=>{setMapInteractive(false);mapActivate.focus({preventScroll:true});});
+}
+
 async function copyText(text){if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(text);return true;}catch{}}const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch{}t.remove();return ok;}
 $('copyAddress').onclick=async()=>{$('addressStatus').textContent=await copyText(c.address||'')?'Đã sao chép địa chỉ.':c.address;};
 // Fail open if initialization fails. Opening screen is enabled only after core handlers exist.
@@ -81,10 +96,10 @@ function initScrollMotion(){
     ['#story > .center > *','up',70],
     ['#story .pair img','left',0],['#story .pair > div','right',0],['#story > .signature','up',0],
     ['#countdown .count-crown,#countdown .countdown-kicker,#countdown h2,#countdown .countdown-rule','up',65],
-    ['#countdown .count-unit','up',80],['#countdown .wedding-calendar,#countNote','up',70],
-    ['#event .ceremony-card > :not(img)','up',0],
+    ['#countdown .countdown-label','up',0],['#countdown .count-unit','up',80],['#countdown .wedding-calendar,#countNote','up',70],
+    ['#event .ceremony-crest,#event .family-pair,#event .ceremony-divider,#event .announcement,#event .ceremony-names,#event .ceremony-invite,#event .formal-date,#event .formal-times,#event .ceremony-place,#event .stationery-rule,#event .ceremony-card > .soft-button','up',30],
     ['.album-panel > *','up',60],
-    ['.venue-panel > *','up',50],['#guestbook .wish-card > :not(img),#guestbook .wish-list','up',70],
+    ['.venue-copy > *','left',45],['.venue-map-column','right',0],['.venue-farewell','up',0],['#guestbook .wish-card > :not(img),#guestbook .wish-list','up',70],
     ['.gift-panel > *','up',75],['footer > *','up',65]
   ];
   const obs=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){target.classList.add('motion-visible');obs.unobserve(target);}}),{threshold:0,rootMargin:'0px 0px -24px 0px'});
