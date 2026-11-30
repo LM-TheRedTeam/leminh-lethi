@@ -486,3 +486,28 @@ footer{background:#e6d3ba;text-align:center}footer>img{width:min(100%,350px);max
   #home .photo-print::after {right:-26px;}
   #home .cover-sparkles {width:27px;right:-21px;top:-8px;}
 }
+
+
+/* V23.1.2 — Uniform lining numerals (all devices).
+   Use a classic serif with lining digits for numeric-only displays; Georgia
+   can default to oldstyle digits on some platforms. Keep display fonts for text. */
+:root {
+  --numeric-serif: "Times New Roman", "Liberation Serif", "Noto Serif", serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+#event .formal-date b,
+#event .formal-year,
+#event .formal-times b,
+#venue .venue-times b,
+#countdown .count-unit b,
+#countdown .wedding-calendar td,
+#countdown .calendar-heart > span {
+  font-family: var(--numeric-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+#event .formal-lunar .lunar-number {
+  font-family: var(--numeric-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
