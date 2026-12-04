@@ -614,10 +614,7 @@ main>section.paper .letter-panel::before,main>section.paper .letter-panel::after
   background-position:0 0,left top,right top,center;
   background-repeat:repeat,no-repeat,no-repeat,no-repeat;
 }
-#story.dark,footer.dark{
-  background-image:var(--lux-grain),radial-gradient(ellipse at 50% 0,#302923,#1b1918 70%);
-  background-size:168px 168px,cover;
-}
+/* Preserve original dark chapter and footer backgrounds; no light paper texture here. */
 #story>.pair img{outline:1px solid #c7a77b99;outline-offset:3px}
 footer.dark>img{box-shadow:0 7px 24px #0005}
 @media(max-width:760px){
