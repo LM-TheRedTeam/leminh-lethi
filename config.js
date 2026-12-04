@@ -58,7 +58,7 @@ window.WEDDING = {
     "anh-thang": "Anh Thắng",
   },
   autoScroll: true,
-  scrollSpeed: 95,
+  scrollSpeed: 115,
   scrollDelay: 1000,
   albumAutoplay: 5500,
   siteUrl: "https://lm-theredteam.github.io/leminh-lethi/",
