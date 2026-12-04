@@ -615,7 +615,7 @@ main>section.paper .letter-panel::before,main>section.paper .letter-panel::after
   background-repeat:repeat,no-repeat,no-repeat,no-repeat;
 }
 /* Preserve original dark chapter and footer backgrounds; no light paper texture here. */
-#story>.pair img{outline:1px solid #c7a77b99;outline-offset:3px}
+#story .pair img{outline:none;border:0;box-shadow:none}
 footer.dark>img{box-shadow:0 7px 24px #0005}
 @media(max-width:760px){
   :root{--lux-corner-size:clamp(50px,17vw,86px)}
