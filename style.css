@@ -511,3 +511,129 @@ footer{background:#e6d3ba;text-align:center}footer>img{width:min(100%,350px);max
   font-variant-numeric: lining-nums tabular-nums;
   font-feature-settings: "lnum" 1, "tnum" 1;
 }
+
+/* V24 — Embossed Champagne Paper. Decorative layers only; preserve layout, text and behavior. */
+:root{
+  --lux-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22168%22%20height%3D%22168%22%20viewBox%3D%220%200%20168%20168%22%3E%3Cfilter%20id%3D%22g%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.83%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220%200%200%200%20.36%200%200%200%200%20.24%200%200%200%200%20.12%20.22%20.22%20.22%200%20-.19%22%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%22f%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.19%20.67%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220%200%200%200%20.98%200%200%200%200%20.95%200%200%200%200%20.86%20.18%20.18%20.18%200%20-.13%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22168%22%20height%3D%22168%22%20filter%3D%22url(%23g)%22%2F%3E%3Crect%20width%3D%22168%22%20height%3D%22168%22%20filter%3D%22url(%23f)%22%2F%3E%3C%2Fsvg%3E");
+  --lux-corner-tl:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22p%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.8%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fffaf0%22%2F%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23f7e7cc%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d2ad78%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23e8d4ad%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23ba925a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238c6b42%22%2F%3E%3C%2FlinearGradient%3E%3Cg%20id%3D%22leaf%22%3E%3Cpath%20d%3D%22M0%200Q-14%20-17%200%20-37Q14%20-17%200%200Z%22%20fill%3D%22url(%23l)%22%20stroke%3D%22%23a17a47%22%20stroke-width%3D%22.65%22%2F%3E%3Cpath%20d%3D%22M0%20-2Q-1%20-19%200%20-34%22%20fill%3D%22none%22%20stroke%3D%22%23fff3d9%22%20stroke-width%3D%22.75%22%2F%3E%3C%2Fg%3E%3Cg%20id%3D%22flower%22%3E%3Cg%20fill%3D%22url(%23p)%22%20stroke%3D%22%23c5a06a%22%20stroke-width%3D%22.75%22%3E%3Cpath%20id%3D%22petal%22%20d%3D%22M0%203C-12%20-3%20-29%20-17%20-22%20-34Q-11%20-52%200%20-43Q16%20-48%2023%20-31C28%20-17%2011%20-1%200%203Z%22%2F%3E%3Cuse%20href%3D%22%23petal%22%20transform%3D%22rotate(72)%22%2F%3E%3Cuse%20href%3D%22%23petal%22%20transform%3D%22rotate(144)%22%2F%3E%3Cuse%20href%3D%22%23petal%22%20transform%3D%22rotate(216)%22%2F%3E%3Cuse%20href%3D%22%23petal%22%20transform%3D%22rotate(288)%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23fffaf1%22%20stroke-width%3D%22.8%22%20fill%3D%22none%22%3E%3Cpath%20id%3D%22vein%22%20d%3D%22M0%20-2Q-8%20-22%200%20-39M0%20-2Q8%20-22%208%20-33%22%2F%3E%3Cuse%20href%3D%22%23vein%22%20transform%3D%22rotate(72)%22%2F%3E%3Cuse%20href%3D%22%23vein%22%20transform%3D%22rotate(144)%22%2F%3E%3Cuse%20href%3D%22%23vein%22%20transform%3D%22rotate(216)%22%2F%3E%3Cuse%20href%3D%22%23vein%22%20transform%3D%22rotate(288)%22%2F%3E%3C%2Fg%3E%3Ccircle%20r%3D%226%22%20fill%3D%22%23b68d4c%22%20stroke%3D%22%23fff3d7%22%2F%3E%3Cg%20fill%3D%22%23f3d291%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-4%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%224%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%224%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%22-4%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3Ccircle%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cg%20transform%3D%22translate(0%200)%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ad8958%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%221.5%22%3E%3Cpath%20d%3D%22M8%20223C23%20160%2028%20108%2062%2065S144%2023%20226%208M12%20169C45%20142%2061%20110%2064%2075M73%2058C108%2072%20146%2048%20174%2025M22%20115Q4%2079%208%2047M109%2029Q144%209%20178%2015%22%2F%3E%3C%2Fg%3E%3Cg%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(23%20185)%20rotate(22)%20scale(.9)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(27%20161)%20rotate(-44)%20scale(.75)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(43%20136)%20rotate(68)%20scale(.8)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(40%20114)%20rotate(-42)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(62%2093)%20rotate(65)%20scale(.8)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(111%2036)%20rotate(23)%20scale(.85)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(131%2035)%20rotate(120)%20scale(.85)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(154%2025)%20rotate(36)%20scale(.9)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(181%2019)%20rotate(114)%20scale(.7)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(207%2012)%20rotate(68)%20scale(.6)%22%2F%3E%3C%2Fg%3E%3Cg%20opacity%3D%22.97%22%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(48%2051)%20rotate(12)%20scale(.9)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(88%2094)%20rotate(-15)%20scale(.38)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(125%2057)%20rotate(28)%20scale(.28)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(16%20115)%20rotate(30)%20scale(.29)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(18%20205)%20scale(.19)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(205%2019)%20scale(.2)%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23e2c396%22%20stroke%3D%22%23a88250%22%20stroke-width%3D%22.55%22%3E%3Ccircle%20cx%3D%22105%22%20cy%3D%2279%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22113%22%20cy%3D%2271%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%22143%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%22127%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%22163%22%20cy%3D%2244%22%20r%3D%222.7%22%2F%3E%3Ccircle%20cx%3D%22181%22%20cy%3D%2231%22%20r%3D%222.2%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --lux-corner-br:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22p%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.8%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fffaf0%22%2F%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23f7e7cc%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d2ad78%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22l%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23e8d4ad%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23ba925a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238c6b42%22%2F%3E%3C%2FlinearGradient%3E%3Cg%20id%3D%22leaf%22%3E%3Cpath%20d%3D%22M0%200Q-14%20-17%200%20-37Q14%20-17%200%200Z%22%20fill%3D%22url(%23l)%22%20stroke%3D%22%23a17a47%22%20stroke-width%3D%22.65%22%2F%3E%3Cpath%20d%3D%22M0%20-2Q-1%20-19%200%20-34%22%20fill%3D%22none%22%20stroke%3D%22%23fff3d9%22%20stroke-width%3D%22.75%22%2F%3E%3C%2Fg%3E%3Cg%20id%3D%22flower%22%3E%3Cg%20fill%3D%22url(%23p)%22%20stroke%3D%22%23c5a06a%22%20stroke-width%3D%22.75%22%3E%3Cpath%20id%3D%22petal%22%20d%3D%22M0%203C-12%20-3%20-29%20-17%20-22%20-34Q-11%20-52%200%20-43Q16%20-48%2023%20-31C28%20-17%2011%20-1%200%203Z%22%2F%3E%3Cuse%20href%3D%22%23petal%22%20transform%3D%22rotate(72)%22%2F%3E%3Cuse%20href%3D%22%23petal%22%20transform%3D%22rotate(144)%22%2F%3E%3Cuse%20href%3D%22%23petal%22%20transform%3D%22rotate(216)%22%2F%3E%3Cuse%20href%3D%22%23petal%22%20transform%3D%22rotate(288)%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23fffaf1%22%20stroke-width%3D%22.8%22%20fill%3D%22none%22%3E%3Cpath%20id%3D%22vein%22%20d%3D%22M0%20-2Q-8%20-22%200%20-39M0%20-2Q8%20-22%208%20-33%22%2F%3E%3Cuse%20href%3D%22%23vein%22%20transform%3D%22rotate(72)%22%2F%3E%3Cuse%20href%3D%22%23vein%22%20transform%3D%22rotate(144)%22%2F%3E%3Cuse%20href%3D%22%23vein%22%20transform%3D%22rotate(216)%22%2F%3E%3Cuse%20href%3D%22%23vein%22%20transform%3D%22rotate(288)%22%2F%3E%3C%2Fg%3E%3Ccircle%20r%3D%226%22%20fill%3D%22%23b68d4c%22%20stroke%3D%22%23fff3d7%22%2F%3E%3Cg%20fill%3D%22%23f3d291%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-4%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%224%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%224%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%22-4%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3Ccircle%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cg%20transform%3D%22rotate(180%20120%20120)%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ad8958%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%221.5%22%3E%3Cpath%20d%3D%22M8%20223C23%20160%2028%20108%2062%2065S144%2023%20226%208M12%20169C45%20142%2061%20110%2064%2075M73%2058C108%2072%20146%2048%20174%2025M22%20115Q4%2079%208%2047M109%2029Q144%209%20178%2015%22%2F%3E%3C%2Fg%3E%3Cg%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(23%20185)%20rotate(22)%20scale(.9)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(27%20161)%20rotate(-44)%20scale(.75)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(43%20136)%20rotate(68)%20scale(.8)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(40%20114)%20rotate(-42)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(62%2093)%20rotate(65)%20scale(.8)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(111%2036)%20rotate(23)%20scale(.85)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(131%2035)%20rotate(120)%20scale(.85)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(154%2025)%20rotate(36)%20scale(.9)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(181%2019)%20rotate(114)%20scale(.7)%22%2F%3E%3Cuse%20href%3D%22%23leaf%22%20transform%3D%22translate(207%2012)%20rotate(68)%20scale(.6)%22%2F%3E%3C%2Fg%3E%3Cg%20opacity%3D%22.97%22%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(48%2051)%20rotate(12)%20scale(.9)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(88%2094)%20rotate(-15)%20scale(.38)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(125%2057)%20rotate(28)%20scale(.28)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(16%20115)%20rotate(30)%20scale(.29)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(18%20205)%20scale(.19)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(205%2019)%20scale(.2)%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23e2c396%22%20stroke%3D%22%23a88250%22%20stroke-width%3D%22.55%22%3E%3Ccircle%20cx%3D%22105%22%20cy%3D%2279%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22113%22%20cy%3D%2271%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%22143%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%22127%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%22163%22%20cy%3D%2244%22%20r%3D%222.7%22%2F%3E%3Ccircle%20cx%3D%22181%22%20cy%3D%2231%22%20r%3D%222.2%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --lux-flourish:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%2052%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b29160%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M6%2031Q39%205%2081%2026M194%2031Q161%205%20119%2026M25%2025Q38%2037%2061%2026M175%2025Q162%2037%20139%2026%22%2F%3E%3Cpath%20d%3D%22M70%2023Q59%206%2045%2013Q55%2026%2070%2023ZM130%2023Q141%206%20155%2013Q145%2026%20130%2023Z%22%20fill%3D%22%23dfc59d%22%2F%3E%3Cpath%20d%3D%22M100%206Q104%2021%20119%2026Q104%2031%20100%2046Q96%2031%2081%2026Q96%2021%20100%206Z%22%20fill%3D%22%23f1e0c0%22%2F%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2226%22%20r%3D%223%22%20fill%3D%22%23b29160%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --lux-corner-size:clamp(82px,15vw,178px);
+  --lux-cream:linear-gradient(145deg,#fffaf1 0%,#faf0df 58%,#f0dec3 100%);
+  --lux-edge:#c4a274;
+}
+body.editorial{background-image:var(--lux-grain);background-size:168px 168px}
+body.editorial header{background-image:var(--lux-grain);background-size:168px 168px}
+#gate{
+  background:var(--lux-grain),var(--lux-corner-tl),var(--lux-corner-br),radial-gradient(ellipse at 50% 35%,#fffaf0 0%,#f5e8d3 58%,#dfc8a8 100%);
+  background-size:168px 168px,clamp(110px,24vw,300px) auto,clamp(110px,24vw,300px) auto,cover;
+  background-position:0 0,12px 12px,calc(100% - 12px) calc(100% - 12px),center;
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat;
+  box-shadow:inset 0 0 44px #92704520;
+}
+#gate::before{
+  content:"";position:absolute;inset:10px;z-index:-1;pointer-events:none;border:1px solid #b68e5a9c;border-radius:14px;
+  box-shadow:inset 0 0 0 4px #fff8e7a6,inset 0 0 0 5px #cba97d91,0 1px 0 #fff9ed;
+}
+#gate .gate-orbit::before{border-color:#c2a47877;box-shadow:0 1px 0 #fff8ed,inset 0 1px 0 #fff8ed}
+#gate .gate-orbit::after{border-color:#c5a87975}
+#gate .letter-intro p:not(.envelope-guest){text-shadow:0 1px 0 #fff8ec}
+#gate .gate-invite-label{color:#795632}
+#gate .envelope-back{
+  background-image:var(--lux-grain),linear-gradient(145deg,#eedbc0,#c7a77e 68%,#f5e5c9);
+  background-size:168px 168px,cover;
+  box-shadow:0 22px 44px #6e4b2935,0 3px 8px #654b2c20,inset 0 0 0 2px #fff5e1;
+}
+#gate .envelope-pocket::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:var(--lux-grain),var(--lux-corner-tl),var(--lux-corner-br);
+  background-size:126px 126px,24% auto,24% auto;
+  background-repeat:repeat,no-repeat,no-repeat;
+  background-position:0 0,left bottom,right bottom;
+  opacity:.72;
+}
+#gate .envelope-recipient{z-index:1}
+#gate .envelope-flap::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  clip-path:polygon(0 0,100% 0,50% 99%);
+  background:var(--lux-grain),var(--lux-flourish);
+  background-size:126px 126px,30% auto;
+  background-position:0 0,center 20%;background-repeat:repeat,no-repeat;
+  opacity:.86;
+}
+#gate .envelope-seal{
+  background:var(--lux-grain),radial-gradient(circle at 32% 23%,#ffe2aa,#d1a66c 42%,#a6753e 78%,#e9c58c);
+  background-size:120px 120px,cover;
+  box-shadow:0 6px 13px #72513175,inset 0 0 0 2px #fce1ab,inset 0 0 0 5px #a67b45,inset 0 0 0 7px #e5c28a,inset 0 -5px 11px #8b5a2e40;
+}
+#gate .envelope-open{
+  background-image:var(--lux-grain),linear-gradient(145deg,#947044,#67472d);
+  background-size:168px 168px,cover;
+  border-color:#c7a273;box-shadow:0 4px 12px #66452436,inset 0 0 0 1px #efcf9a91;
+}
+#home.scrapbook.hero{
+  background-image:var(--lux-grain),var(--lux-corner-tl),var(--lux-corner-br),linear-gradient(115deg,#fbf5e9 0 57%,#e7d3b9 57% 100%);
+  background-size:168px 168px,clamp(100px,15vw,220px) auto,clamp(100px,15vw,220px) auto,cover;
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat;
+  background-position:0 0,left top,right bottom,center;
+}
+#home .photo-print{background-image:var(--lux-grain);background-size:168px 168px;box-shadow:0 0 0 3px #f8eedf,0 0 0 4px #cbb08b9c,0 15px 30px #65482b30}
+main>section.paper,#countdown,#event,#album,#venue,#guestbook,#gift{
+  background-image:var(--lux-grain),linear-gradient(150deg,#f8eddb,#efe0ca 55%,#f9f2e6);
+  background-size:168px 168px,cover;
+  background-repeat:repeat,no-repeat;
+}
+main>section.paper .letter-panel,#countdown .countdown-paper,#event .ceremony-card,#album .album-panel,#venue .venue-panel,#guestbook .wish-card,#gift .gift-panel{
+  background-image:var(--lux-grain),var(--lux-corner-tl),var(--lux-corner-br),var(--lux-cream);
+  background-size:168px 168px,var(--lux-corner-size) auto,var(--lux-corner-size) auto,cover;
+  background-position:0 0,9px 9px,calc(100% - 9px) calc(100% - 9px),center;
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat;
+  border:1px solid var(--lux-edge);border-radius:10px;
+  box-shadow:0 14px 34px #7556371e,inset 0 0 0 4px #fffaf187,inset 0 0 0 5px #c6aa806e;
+}
+main>section.paper .letter-panel,#album .album-panel,#gift .gift-panel{
+  padding:clamp(34px,5vw,62px) clamp(18px,5vw,60px);
+}
+main>section.paper .letter-panel::before,main>section.paper .letter-panel::after{background:#faf0df;border-radius:50%;text-shadow:0 1px #fff;box-shadow:0 1px 4px #8e673126}
+#event .ceremony-card::before{background:none;border-color:#c6a7798c;animation:none}
+#event .ceremony-card::after{display:none}
+#countdown .countdown-paper::before,#countdown .countdown-paper::after{display:none}
+#event .formal-times>div,#venue .venue-times>div,#countdown .count-unit,#countdown .count-unit:last-child{
+  background-image:var(--lux-grain),linear-gradient(145deg,#fff9ee,#f3e4cd);
+  background-size:168px 168px,cover;
+  border:1px solid #c5a77c;border-radius:7px;
+  box-shadow:inset 0 1px 0 #fff9f1,0 3px 7px #89633113;
+}
+#event .formal-times>div{padding:9px 3px}
+#event .formal-times div+div{border-left:1px solid #c5a77c}
+#event .ceremony-divider,#event .stationery-rule,#countdown .countdown-rule{color:#a7814c;text-shadow:0 1px 0 #fff9ee}
+#guestbook .wish-entry,.gift-dialog,#album .album-slide{background-image:var(--lux-grain);background-size:168px 168px}
+#gift .gift-envelope-button::before{
+  background-image:var(--lux-grain),linear-gradient(30deg,transparent 49.5%,#c9a879 50%,transparent 50.5%),linear-gradient(-30deg,transparent 49.5%,#c9a879 50%,transparent 50.5%),linear-gradient(135deg,#fffbf0,#e6d1b0);
+  background-size:168px 168px,50% 100%,50% 100%,100% 100%;
+  background-position:0 0,left top,right top,center;
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat;
+}
+#story.dark,footer.dark{
+  background-image:var(--lux-grain),radial-gradient(ellipse at 50% 0,#302923,#1b1918 70%);
+  background-size:168px 168px,cover;
+}
+#story>.pair img{outline:1px solid #c7a77b99;outline-offset:3px}
+footer.dark>img{box-shadow:0 7px 24px #0005}
+@media(max-width:760px){
+  :root{--lux-corner-size:clamp(50px,17vw,86px)}
+  #gate{background-size:168px 168px,clamp(80px,25vw,135px) auto,clamp(80px,25vw,135px) auto,cover;background-position:0 0,7px 7px,calc(100% - 7px) calc(100% - 7px),center}
+  #gate::before{inset:5px;border-radius:9px}
+  #home.scrapbook.hero{background-image:var(--lux-grain),var(--lux-corner-tl),var(--lux-corner-br),radial-gradient(ellipse at 50% 20%,#fffaf2,#f5ebdc 65%,#ead6bc);background-size:168px 168px,clamp(65px,17vw,100px) auto,clamp(65px,17vw,100px) auto,cover}
+  main>section.paper .letter-panel,#album .album-panel,#gift .gift-panel{padding:32px 13px}
+  #album .album-panel{padding-inline:8px}
+  #event .formal-times>div{padding:8px 2px}
+}
+@media(max-width:420px){
+  #gate .envelope-pocket::after{opacity:.57}
+  #gate .envelope-flap::after{opacity:.75}
+  #event .ceremony-card,#countdown .countdown-paper,#guestbook .wish-card,#venue .venue-panel{background-position:0 0,5px 5px,calc(100% - 5px) calc(100% - 5px),center}
+}
+@media(max-height:480px) and (orientation:landscape){
+  #gate{background-size:168px 168px,80px auto,80px auto,cover}
+}
