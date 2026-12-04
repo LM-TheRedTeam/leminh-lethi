@@ -567,9 +567,12 @@ body.editorial header{background-image:var(--lux-grain);background-size:168px 16
   box-shadow:0 6px 13px #72513175,inset 0 0 0 2px #fce1ab,inset 0 0 0 5px #a67b45,inset 0 0 0 7px #e5c28a,inset 0 -5px 11px #8b5a2e40;
 }
 #gate .envelope-open{
-  background-image:var(--lux-grain),linear-gradient(145deg,#947044,#67472d);
-  background-size:168px 168px,cover;
-  border-color:#c7a273;box-shadow:0 4px 12px #66452436,inset 0 0 0 1px #efcf9a91;
+  background-color:#785737;
+  background-image:linear-gradient(145deg,#8b6844,#69492f);
+  background-size:cover;
+  color:#fffaf2;
+  border:1px solid #c7a273;
+  box-shadow:0 4px 12px #66452436,inset 0 0 0 1px #efcf9a91;
 }
 #home.scrapbook.hero{
   background-image:var(--lux-grain),var(--lux-corner-tl),var(--lux-corner-br),linear-gradient(115deg,#fbf5e9 0 57%,#e7d3b9 57% 100%);
