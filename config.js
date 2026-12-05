@@ -61,6 +61,7 @@ window.WEDDING = {
     "vo-chong-anh-hao": "Vợ Chồng Anh Hào ❤️",
     "vo-chong-anh-nhut": "Vợ Chồng Anh Nhựt ❤️",
     "vo-chong-ban-chi": "Vợ Chồng Bạn Chí ❤️",
+    "em-long": "Em Long ❤️",
   },
   autoScroll: true,
   scrollSpeed: 115,
