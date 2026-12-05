@@ -28,7 +28,7 @@ window.WEDDING = {
     "ban-thai-duy": "Bạn Thái Duy ❤️",
     "ban-luan": "Bạn Luân ❤️",
     "ban-hau": "Bạn Hậu ❤️",
-    "anh-tuan": "Anh Tuân ❤️",
+    "anh-tuan": "Vợ Chồng Anh Tuân ❤️",
     "ban-phat": "Bạn Phát ❤️",
     "vo-chong-ban-an": "Vợ Chồng Bạn An ❤️",
     "ban-trinh": "Bạn Trinh ❤️",
