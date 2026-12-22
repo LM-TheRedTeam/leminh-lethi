@@ -27,12 +27,25 @@ dialog#lightbox{border:none;padding:15px;max-width:none;max-height:none;width:10
 .story-timeline li:nth-child(even) .story-photo{order:2}
 .story-timeline li:nth-child(even) .story-copy{order:1}
 .wish-archive{scroll-margin-top:78px}
+/* Keep the alternating spreads on narrow phones, not stacked. */
 @media(max-width:760px){
-.story-layout{max-width:470px}
-.story-timeline{margin-left:6px;border-left:1px solid #bf9a6b70;padding:0 0 0 19px;gap:30px}
-.story-timeline li{display:flex;flex-direction:column;align-items:stretch;gap:15px;position:relative}
-.story-timeline li:before{display:block;left:-24px;top:9px}
-.story-timeline .story-copy,.story-timeline li:nth-child(even) .story-copy{order:0;padding:0}
-.story-timeline .story-photo,.story-timeline li:nth-child(even) .story-photo{order:1;max-width:100%;width:100%;margin:0}
-.story-timeline .story-photo img{aspect-ratio:4/5;object-position:50% 38%}
+.story-layout{max-width:560px}
+.story-timeline{border:0;margin:0;padding:0;gap:29px}
+.story-timeline li{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:center;gap:clamp(10px,3.5vw,22px);min-width:0}
+.story-timeline li:nth-child(even){grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+.story-timeline li:before{display:none}
+.story-timeline .story-photo{order:0;width:100%;max-width:none;margin:0}
+.story-timeline .story-copy{order:1;min-width:0;padding:0}
+.story-timeline li:nth-child(even) .story-photo{order:2}
+.story-timeline li:nth-child(even) .story-copy{order:1}
+.story-timeline .story-photo img{aspect-ratio:2/3;object-fit:cover;object-position:50% 45%;width:100%;height:auto}
+.story-timeline .story-copy h3{font-size:clamp(18px,5.3vw,27px);line-height:1.23;margin:5px 0 7px;text-wrap:wrap}
+.story-timeline .story-copy p{font-size:clamp(12px,3.4vw,15px);line-height:1.6}
+.story-timeline .story-copy time,.story-timeline .story-copy .timeline-date{font-size:clamp(9px,2.6vw,11px);letter-spacing:.07em}
+.story-timeline .story-copy .text-link{font-size:clamp(11px,3.2vw,13px);min-height:28px}
 }
+/* Compact icon-only controls; labels remain available to assistive technology. */
+.player-controls{gap:3px;padding:3px;border-radius:30px}
+.player-controls button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;gap:0;border-radius:50%}
+.player-controls button span{font-size:22px;line-height:1}
+#musicStatus{bottom:72px}

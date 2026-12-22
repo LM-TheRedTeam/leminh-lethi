@@ -7,7 +7,7 @@ let opened=false,opening=false,autoActive=false,autoFrame=0,autoTimer=0,lastFram
 const autoButton=$('autoScroll');
 const sections=[...document.querySelectorAll('main>section,main>footer')];
 function visibleSection(){const y=innerHeight*.42;return sections.find(e=>!e.hidden&&e.getBoundingClientRect().top<=y&&e.getBoundingClientRect().bottom>=y)||sections.find(e=>!e.hidden&&e.getBoundingClientRect().bottom>0)||sections[0];}
-function setAutoState(on){autoButton.setAttribute('aria-pressed',String(on));autoButton.setAttribute('aria-label',on?'Dừng tự cuộn':'Bật tự cuộn');autoButton.title=on?'Dừng tự cuộn':'Bật tự cuộn';autoButton.innerHTML=(on?'<span aria-hidden="true">Ⅱ</span>':'<span aria-hidden="true">↓</span>')+' Tự cuộn';}
+function setAutoState(on){autoButton.setAttribute('aria-pressed',String(on));autoButton.setAttribute('aria-label',on?'Dừng tự cuộn':'Bật tự cuộn');autoButton.title=on?'Dừng tự cuộn':'Bật tự cuộn';autoButton.innerHTML=(on?'<span aria-hidden="true">Ⅱ</span>':'<span aria-hidden="true">↓</span>');}
 function stopAuto(){clearTimeout(autoTimer);cancelAnimationFrame(autoFrame);autoActive=false;lastFrame=0;setAutoState(false);}
 function frameScroll(now){if(!autoActive)return;if(!lastFrame)lastFrame=now;const dt=Math.min(now-lastFrame,50);lastFrame=now;const current=visibleSection(),speed={gratitude:30,story:42,event:55,album:40,guestbook:35,film:48}[current?.id]||90;const guestTop=$('guestbook').getBoundingClientRect().top+scrollY-header.offsetHeight-6;if(stopAtGuestbook&&scrollPosition>=guestTop-2){stopAuto();return;}scrollPosition+=dt*speed/1000;const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);window.scrollTo({top:Math.min(scrollPosition,max),behavior:'instant'});if(scrollPosition>=max-1){stopAuto();return;}autoFrame=requestAnimationFrame(frameScroll);}
 function startAuto(){if(!opened||motionPreference.matches||document.hidden||document.querySelector('dialog[open]'))return;stopAuto();scrollPosition=scrollY;stopAtGuestbook=$('guestbook').getBoundingClientRect().top>header.offsetHeight+15;autoActive=true;setAutoState(true);autoFrame=requestAnimationFrame(frameScroll);}
@@ -24,7 +24,7 @@ function musicState(){
   musicButton.setAttribute('aria-pressed',String(on));
   musicButton.setAttribute('aria-label',on?'Tắt nhạc':'Bật nhạc');
   musicButton.title=on?'Tắt nhạc':'Bật nhạc';
-  musicButton.innerHTML=on?'<span aria-hidden="true">♫</span> Nhạc':'<span aria-hidden="true">♪</span> Nhạc';
+  musicButton.innerHTML=on?'<span aria-hidden="true">♫</span>':'<span aria-hidden="true">♪</span>';
 }
 function playMusic(){
   musicWanted=true;
