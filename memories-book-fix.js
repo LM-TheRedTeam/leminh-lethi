@@ -143,9 +143,6 @@ const albumNames={
   studio:'Ảnh cưới','vu-quy':'Lễ Vu Quy','thanh-hon':'Lễ Thành Hôn',
   proposal:'Cầu hôn',family:'Gia đình & bạn bè','behind-the-scenes':'Hậu trường'
 };
-const albumStarters={
-  'thanh-hon':'assets/story/loi-hen-tram-nam.webp'
-};
 function categoryFor(path){
   const [,folder,file]=path.split('/');
   if(file&&Object.hasOwn(albumNames,folder))return folder;
@@ -176,10 +173,6 @@ async function initAlbum(){
     seen.add(normalized);
     const category=categoryFor(path);
     albums.get(category).push({path,src:encodePath(path),preview:window.ALBUM_PREVIEWS?.[path]});
-  }
-  // Use the published ceremony photo until its album folder contains photos.
-  for(const [category,path] of Object.entries(albumStarters)){
-    if(!albums.get(category).length)albums.get(category).push({path,src:encodePath(path)});
   }
 
   const gallery=$('gallery'),lightbox=$('lightbox'),grid=$('albumGrid'),more=$('albumMore');
