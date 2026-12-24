@@ -1,18 +1,86 @@
-const c={"music":"assets/music.mp3","guestbookEndpoint":"https://script.google.com/macros/s/AKfycbwZuBh4zuIS2Ddd0RXANc4_lIlUF-Udv97CqEvbNK4sS06-WKFwJj8bm1q_T7qg3LCR2w/exec","guestbookDemo":false,"scrollSpeed":90,"albumAutoplay":5500,"siteUrl":"https://lm-theredteam.github.io/leminh-lethi/"};
+const c={"music":"assets/music.mp3","guestbookEndpoint":"https://script.google.com/macros/s/AKfycbwZuBh4zuIS2Ddd0RXANc4_lIlUF-Udv97CqEvbNK4sS06-WKFwJj8bm1q_T7qg3LCR2w/exec","guestbookDemo":false,"scrollSpeed":52,"albumAutoplay":5500,"siteUrl":"https://lm-theredteam.github.io/leminh-lethi/"};
 
 const $=id=>document.getElementById(id),audio=$('audio'), config=window.JOURNAL_CONFIG||{};
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const main=document.querySelector('main'),header=document.querySelector('header'),bookGate=$('memoryBookGate'),bookButton=$('openBook');
-let opened=false,opening=false,autoActive=false,autoFrame=0,autoTimer=0,lastFrame=0,scrollPosition=0,stopAtGuestbook=true,programmaticScroll=false;
-const autoButton=$('autoScroll');
+let opened=false, opening=false, autoActive=false;
+let autoFrame=0, autoTimer=0, lastFrame=0, scrollPosition=0, stopAtGuestbook=true;
+const autoButton=$('autoScroll'), guestbook=$('guestbook'), progressBar=$('progress');
 const sections=[...document.querySelectorAll('main>section,main>footer')];
-function visibleSection(){const y=innerHeight*.42;return sections.find(e=>!e.hidden&&e.getBoundingClientRect().top<=y&&e.getBoundingClientRect().bottom>=y)||sections.find(e=>!e.hidden&&e.getBoundingClientRect().bottom>0)||sections[0];}
-function setAutoState(on){autoButton.setAttribute('aria-pressed',String(on));autoButton.setAttribute('aria-label',on?'Dừng tự cuộn':'Bật tự cuộn');autoButton.title=on?'Dừng tự cuộn':'Bật tự cuộn';autoButton.innerHTML=(on?'<span aria-hidden="true">Ⅱ</span>':'<span aria-hidden="true">↓</span>');}
-function stopAuto(){clearTimeout(autoTimer);cancelAnimationFrame(autoFrame);autoActive=false;lastFrame=0;setAutoState(false);}
-function frameScroll(now){if(!autoActive)return;if(!lastFrame)lastFrame=now;const dt=Math.min(now-lastFrame,50);lastFrame=now;const current=visibleSection(),speed={gratitude:30,story:42,event:55,album:40,guestbook:35,film:48}[current?.id]||90;const guestTop=$('guestbook').getBoundingClientRect().top+scrollY-header.offsetHeight-6;if(stopAtGuestbook&&scrollPosition>=guestTop-2){stopAuto();return;}scrollPosition+=dt*speed/1000;const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);window.scrollTo({top:Math.min(scrollPosition,max),behavior:'instant'});if(scrollPosition>=max-1){stopAuto();return;}autoFrame=requestAnimationFrame(frameScroll);}
-function startAuto(){if(!opened||motionPreference.matches||document.hidden||document.querySelector('dialog[open]'))return;stopAuto();scrollPosition=scrollY;stopAtGuestbook=$('guestbook').getBoundingClientRect().top>header.offsetHeight+15;autoActive=true;setAutoState(true);autoFrame=requestAnimationFrame(frameScroll);}
+const ornamentSections=sections.filter(section=>section.hasAttribute('data-scroll-ornament'));
+const navLinks=[...header.querySelectorAll('nav a')];
+const clamp=(value,min,max)=>Math.max(min,Math.min(value,max));
+
+function visibleSection(){
+  const readingLine=innerHeight*.42;
+  return sections.find(section=>{
+    if(section.hidden)return false;
+    const {top,bottom}=section.getBoundingClientRect();
+    return top<=readingLine&&bottom>readingLine;
+  })||sections.find(section=>!section.hidden&&section.getBoundingClientRect().bottom>0)||sections[0];
+}
+
+function setAutoState(on){
+  const label=on?'Dừng tự cuộn':'Bật tự cuộn';
+  autoButton.setAttribute('aria-pressed',String(on));
+  autoButton.setAttribute('aria-label',label);
+  autoButton.title=label;
+  autoButton.firstElementChild.textContent=on?'Ⅱ':'↓';
+}
+
+function stopAuto(){
+  clearTimeout(autoTimer);
+  cancelAnimationFrame(autoFrame);
+  if(!autoActive)return;
+  autoActive=false;
+  lastFrame=0;
+  setAutoState(false);
+}
+
+function guestbookOffset(){
+  return guestbook.getBoundingClientRect().top-header.offsetHeight-8;
+}
+
+function frameScroll(now){
+  if(!autoActive)return;
+  const elapsed=Math.min(now-(lastFrame||now),50)/1000;
+  lastFrame=now;
+  const pageEnd=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+  const limit=stopAtGuestbook?clamp(scrollY+guestbookOffset(),0,pageEnd):pageEnd;
+  const speed=c.scrollSpeed*clamp(innerHeight/780,.8,1.2);
+  // Keep fractional pixels between frames, including on high-refresh displays.
+  scrollPosition=Math.min(scrollPosition+elapsed*speed,limit);
+  window.scrollTo({top:scrollPosition,behavior:'instant'});
+  if(scrollPosition>=limit){
+    stopAuto();
+    return;
+  }
+  autoFrame=requestAnimationFrame(frameScroll);
+}
+
+function startAuto(){
+  if(!opened||motionPreference.matches||document.hidden||document.querySelector('dialog[open]'))return;
+  stopAuto();
+  scrollPosition=scrollY;
+  stopAtGuestbook=guestbookOffset()>2;
+  autoActive=true;
+  setAutoState(true);
+  autoFrame=requestAnimationFrame(frameScroll);
+}
+
 autoButton.onclick=()=>autoActive?stopAuto():startAuto();
-for(const type of ['wheel','touchstart','pointerdown','keydown'])document.addEventListener(type,e=>{if(opened&&!e.target.closest?.('#playerControls')&&(type!=='keydown'||['ArrowDown','ArrowUp','PageDown','PageUp','Home','End','Tab',' '].includes(e.key)))stopAuto();},{passive:true,capture:true});
+for(const type of ['wheel','touchstart','pointerdown','keydown']){
+  document.addEventListener(type,event=>{
+    if(!opened)return;
+    const onControls=event.target.closest?.('#playerControls');
+    const scrollKey=['ArrowDown','ArrowUp','PageDown','PageUp','Home','End','Tab',' '].includes(event.key);
+    if(type==='keydown'&&(!scrollKey||(onControls&&event.key===' ')))return;
+    if(onControls&&(type==='touchstart'||type==='pointerdown'))return;
+    stopAuto();
+  },{passive:true,capture:true});
+}
+main.addEventListener('click',event=>{if(event.target.closest?.('a[href^="#"]'))stopAuto();});
+header.addEventListener('click',stopAuto);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAuto();savePosition();}});
 motionPreference.addEventListener?.('change',e=>{autoButton.hidden=e.matches;if(e.matches)stopAuto();});
 let musicWanted=false,musicPlaying=false,musicPending=false,musicNoticeTimer=0,playAttempt=0;
@@ -91,7 +159,7 @@ async function initAlbum(){
  function select(key){selected=key;photos=key==='all'?all:all.filter(p=>p.category===key);active=0;slides=[];gallery.replaceChildren();photos.forEach((photo,i)=>{const b=document.createElement('button');b.type='button';b.className='album-slide';b.setAttribute('aria-label','Xem ảnh '+(i+1));b.append(imageFor(photo,i));b.onclick=()=>{if(!suppressClick)(i===active?show(i):move(i));};slides.push(b);gallery.append(b);});$('albumTotal').textContent=photos.length+' ảnh';$('albumBack').hidden=photos.length<2;$('albumForward').hidden=photos.length<2;$('albumView').hidden=!photos.length;document.querySelectorAll('#albumFilters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===key)));draw();renderGrid();}
  for(const [key,label] of categories){if(key!=='all'&&!all.some(p=>p.category===key))continue;const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.category=key;b.onclick=()=>{stopAuto();select(key);};$('albumFilters').append(b);}
  $('albumView').onclick=()=>{gridMode=!gridMode;stopAuto();$('albumCarousel').hidden=gridMode;$('albumGrid').hidden=!gridMode;$('albumView').textContent=gridMode?'Xem trình chiếu':'Xem tất cả ảnh';$('albumView').setAttribute('aria-expanded',String(gridMode));$('albumHint').textContent=gridMode?'Chạm ảnh để xem toàn màn hình':'Vuốt để xem ảnh khác · Chạm ảnh để xem toàn màn hình';renderGrid();};
- for(const card of document.querySelectorAll('[data-event]')){const p=all.find(x=>x.category===card.dataset.event);if(!p)continue;const img=card.querySelector('img');img.src=p.preview?encodePath(p.preview):p.src;if(p.preview)img.onerror=()=>{img.onerror=null;img.src=p.src;};card.querySelector('.event-photo').hidden=false;const btn=card.querySelector('.event-album');btn.hidden=false;btn.onclick=()=>{select(btn.dataset.category);$('album').scrollIntoView({behavior:'smooth'});};}
+ for(const card of document.querySelectorAll('[data-event]')){const p=all.find(x=>x.category===card.dataset.event);if(!p)continue;const img=card.querySelector('img');img.src=p.preview?encodePath(p.preview):p.src;if(p.preview)img.onerror=()=>{img.onerror=null;img.src=p.src;};card.querySelector('.event-photo').hidden=false;const btn=card.querySelector('.event-album');btn.hidden=false;btn.onclick=()=>{select(btn.dataset.category);$('album').scrollIntoView({behavior:'auto'});};}
  select('all');if(!photos.length){$('albumCarousel').hidden=true;$('albumHint').textContent='Album sẽ được bổ sung khi có ảnh.';}
  $('albumBack').onclick=()=>move(active-1);$('albumForward').onclick=()=>move(active+1);
  gallery.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(active+(e.key==='ArrowRight'?1:-1));}});
@@ -103,10 +171,51 @@ async function initAlbum(){
 initAlbum().catch(e=>console.warn('Album:',e));
 if(typeof config.video==='string'&&config.video){const v=$('weddingVideo');v.src=config.video;if(config.videoPoster)v.poster=config.videoPoster;$('film').hidden=false;v.addEventListener('play',()=>{stopAuto();pauseMusic();});v.addEventListener('ended',()=>{if(musicWanted)playMusic();});}
 if(typeof config.photoUploadUrl==='string'&&/^https:\/\//i.test(config.photoUploadUrl)){$('contribute').href=config.photoUploadUrl;$('contribute').hidden=false;}
-let scrollQueued=false,saveTimer=0;
-function updateProgress(){ $('progress').style.width=100*Math.max(0,Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)))+'%';const s=visibleSection();document.querySelectorAll('nav a').forEach(a=>{const active=a.hash==='#'+s?.id;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}
-addEventListener('scroll',()=>{if(!scrollQueued){scrollQueued=true;requestAnimationFrame(()=>{updateProgress();scrollQueued=false;});}clearTimeout(saveTimer);saveTimer=setTimeout(savePosition,450);},{passive:true});
-addEventListener('resize',updateProgress);addEventListener('pagehide',savePosition);updateProgress();
+let scrollQueued=false,saveTimer=0,activeSection;
+function updateProgress(){
+  const pageEnd=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  const fraction=clamp(scrollY/pageEnd,0,1);
+  const current=visibleSection();
+  const ornaments=motionPreference.matches?[]:ornamentSections.flatMap(section=>{
+    const {top,bottom,height}=section.getBoundingClientRect();
+    if(bottom<=0||top>=innerHeight)return [];
+    const position=clamp((innerHeight-top)/(innerHeight+height),0,1);
+    return [[section,(position-.5)*42]];
+  });
+
+  progressBar.style.transform='scaleX('+fraction+')';
+  for(const [section,offset] of ornaments){
+    section.style.setProperty('--ornament-y',offset.toFixed(1)+'px');
+  }
+  if(current===activeSection)return;
+  activeSection=current;
+  for(const link of navLinks){
+    const active=link.hash==='#'+current.id;
+    link.classList.toggle('active',active);
+    if(active)link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  }
+}
+
+function queueProgress(){
+  if(scrollQueued)return;
+  scrollQueued=true;
+  requestAnimationFrame(()=>{
+    scrollQueued=false;
+    updateProgress();
+  });
+}
+
+addEventListener('scroll',()=>{
+  queueProgress();
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(savePosition,450);
+},{passive:true});
+addEventListener('resize',queueProgress);
+motionPreference.addEventListener?.('change',queueProgress);
+if(typeof ResizeObserver==='function')new ResizeObserver(queueProgress).observe(main);
+addEventListener('pagehide',savePosition);
+updateProgress();
 async function shareCopy(){const url=c.siteUrl;$('shareStatus').textContent=await copyText(url)?'Đã sao chép liên kết.':url;}
 $('copyLink').onclick=shareCopy;$('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Lê Minh & Lệ Thi — Our Forever',url:c.siteUrl});else await shareCopy();}catch(e){if(e.name!=='AbortError')await shareCopy();}};
 
@@ -114,6 +223,6 @@ const endpoint=(c.guestbookEndpoint||'').trim();const demoKey='leminh-lethi-wish
 let expandedWishes=false;
 function renderWishes(){const list=$('wishList');list.replaceChildren();$('wishMore').hidden=wishes.length<=6;$('wishMore').setAttribute('aria-expanded',String(expandedWishes));$('wishMore').textContent=expandedWishes?'Thu gọn':'Xem hết';if(!wishes.length){const p=document.createElement('p');p.className='empty-wishes';p.textContent='Hãy để lại lời chúc cho hai vợ chồng nhé!';list.append(p);return;}(expandedWishes?wishes:wishes.slice(0,6)).forEach(w=>{const a=document.createElement('article'),head=document.createElement('div'),name=document.createElement('strong'),time=document.createElement('time'),msg=document.createElement('p');a.className='wish-entry';name.textContent=w.name;const d=new Date(w.date);time.textContent=Number.isNaN(d.getTime())?'':d.toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric'});msg.textContent=w.message;head.append(name,time);a.append(head,msg);list.append(a);});}
 async function loadWishes(){if(!endpoint){wishes=localRead();renderWishes();status.textContent=c.guestbookDemo?'Chế độ xem thử: lời chúc chỉ lưu trên thiết bị này.':'Sổ lưu bút chung chưa được mở. Mong quý khách thông cảm!';$('wishSend').disabled=!c.guestbookDemo;return;}try{const r=await fetch(endpoint,{cache:'no-store',redirect:'follow'});const j=await r.json();if(!j.ok||!Array.isArray(j.wishes))throw Error();wishes=j.wishes;renderWishes();}catch{status.textContent='Chưa tải được lời chúc chung. Vui lòng thử lại sau.';}}
-$('wishMore').onclick=()=>{expandedWishes=!expandedWishes;renderWishes();if(!expandedWishes)$('wishList').scrollIntoView({block:'start',behavior:'smooth'});};
+$('wishMore').onclick=()=>{expandedWishes=!expandedWishes;renderWishes();if(!expandedWishes)$('wishList').scrollIntoView({block:'start',behavior:'auto'});};
 loadWishes();const suggestions=['Chúc Lê Minh và Lệ Thi trăm năm hạnh phúc, mãi yêu thương và đồng hành cùng nhau!','Chúc Lê Minh và Lệ Thi có một mái ấm ngập tràn tiếng cười và yêu thương.','Chúc hai vợ chồng mãi hạnh phúc, cùng viết nên thật nhiều kỷ niệm đẹp.'];let si=0;$('wishSuggest').onclick=()=>{$('wishText').value=suggestions[si++%suggestions.length];$('wishText').focus();};let sending=false,lastSent=0;$('wishForm').addEventListener('submit',async e=>{e.preventDefault();if(sending||(!endpoint&&!c.guestbookDemo))return;if(e.target.elements.website.value)return;if(Date.now()-lastSent<15000){status.textContent='Lời chúc vừa được gửi. Vui lòng đợi một chút trước khi gửi tiếp.';return;}const name=$('wishName').value.trim(),message=$('wishText').value.trim();if(!name||!message){status.textContent='Vui lòng nhập họ tên và lời chúc.';return;}const w={name,message,date:new Date().toISOString()};sending=true;$('wishSend').disabled=true;try{if(endpoint){status.textContent='Đang gửi lời chúc…';const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({name,message,website:e.target.elements.website.value}),redirect:'follow',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(20000):undefined});const j=await r.json();if(!j.ok)throw Error(j.error||'');await loadWishes();status.textContent=j.pending?'Xin cảm ơn quý khách! Lời chúc đang chờ duyệt.':'Xin cảm ơn quý khách đã gửi lời chúc!';}else{wishes=[w,...localRead()].slice(0,100);localStorage.setItem(demoKey,JSON.stringify(wishes));renderWishes();status.textContent='Đã lưu bản xem thử trên thiết bị này; chưa gửi lên sổ chung.';}lastSent=Date.now();$('wishForm').reset();const card=document.querySelector('.wish-card');card.classList.remove('letter-sent');void card.offsetWidth;card.classList.add('letter-sent');setTimeout(()=>card.classList.remove('letter-sent'),900);}catch(err){status.textContent=err.message==='duplicate'?'Lời chúc này đã được gửi.':err.message==='rate'?'Có nhiều lời chúc đang gửi. Vui lòng thử lại sau.':err.message==='invalid'?'Vui lòng kiểm tra họ tên và lời chúc, không chèn liên kết.':'Chưa gửi được lời chúc. Vui lòng thử lại.';}finally{sending=false;$('wishSend').disabled=!endpoint&&!c.guestbookDemo;}});
 
