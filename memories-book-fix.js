@@ -194,8 +194,16 @@ async function initAlbum(){
 
   let photos=[],selected='studio',active=0,current=0,gridMode=false;
   let lastInteraction=0,pointer=null,suppressClick=false,suppressTimer;
+  let lightboxRequest=0;
   const slides=new Map();
   const wrap=index=>photos.length?(index%photos.length+photos.length)%photos.length:0;
+  const gridLoader=typeof IntersectionObserver==='function'?new IntersectionObserver((entries,observer)=>{
+    for(const {target,isIntersecting} of entries){
+      if(!isIntersecting)continue;
+      target.loading='eager';
+      observer.unobserve(target);
+    }
+  },{rootMargin:'800px 0px'}):null;
 
   function setPhotoSource(img,photo){
     img.onerror=photo.preview?()=>{
@@ -205,12 +213,13 @@ async function initAlbum(){
     img.src=photo.preview?encodePath(photo.preview):photo.src;
   }
 
-  function photoButton(index,onClick){
+  function photoButton(index,onClick,offset){
     const button=document.createElement('button'),img=new Image();
     button.type='button';
     button.setAttribute('aria-label','Xem ảnh '+(index+1));
     img.alt='';
-    img.loading='lazy';
+    img.loading=offset===undefined?'lazy':'eager';
+    if(offset!==undefined)img.fetchPriority=offset===0?'high':Math.abs(offset)===1?'auto':'low';
     img.decoding='async';
     img.draggable=false;
     setPhotoSource(img,photos[index]);
@@ -225,8 +234,19 @@ async function initAlbum(){
     const photo=photos[current];
     const position=(current+1)+' / '+photos.length;
     stopAuto();
-    $('large').src=photo.src;
-    $('large').alt=albumNames[selected]+' · '+position;
+    const large=$('large'),request=++lightboxRequest;
+    large.alt=albumNames[selected]+' · '+position;
+    setPhotoSource(large,photo);
+    if(photo.preview){
+      const full=new Image();
+      full.src=photo.src;
+      // Keep the preview visible until the full-size image can be painted.
+      full.decode().then(()=>{
+        if(request!==lightboxRequest||!lightbox.open)return;
+        large.onerror=null;
+        large.src=photo.src;
+      }).catch(()=>{});
+    }
     $('downloadPhoto').href=photo.src;
     $('downloadPhoto').download=photo.path.split('/').pop();
     $('lightboxCount').textContent=position;
@@ -238,24 +258,27 @@ async function initAlbum(){
       $('albumCount').textContent='';
       return;
     }
-    const offsets=photos.length===1?[0]:photos.length===2?[0,1]:[-1,0,1];
-    const visible=new Map(offsets.map(offset=>[wrap(active+offset),offset]));
+    // Keep the next few images mounted so a fast swipe does not start their downloads.
+    const offsets=[0,1,-1,2,-2,3,-3].slice(0,photos.length);
+    const nearby=new Map(offsets.map(offset=>[wrap(active+offset),offset]));
     for(const [index,slide] of slides){
-      if(visible.has(index))continue;
+      if(nearby.has(index))continue;
       slide.remove();
       slides.delete(index);
     }
-    for(const [index,offset] of visible){
+    for(const [index,offset] of nearby){
       let slide=slides.get(index);
       if(!slide){
         slide=photoButton(index,()=>{
           if(!suppressClick)(index===active?show(index):move(index));
-        });
+        },offset);
         slide.className='album-slide';
         slides.set(index,slide);
         gallery.append(slide);
       }
       const distance=Math.abs(offset);
+      slide.hidden=distance>1;
+      slide.firstElementChild.fetchPriority=distance===0?'high':distance===1?'auto':'low';
       const previousOffset=Number(slide.dataset.offset??offset);
       if(Math.abs(previousOffset-offset)>1){
         slide.classList.add('teleport');
@@ -283,7 +306,11 @@ async function initAlbum(){
     const start=grid.childElementCount;
     const end=Math.min(start+gridPageSize,photos.length);
     const entries=document.createDocumentFragment();
-    for(let i=start;i<end;i++)entries.append(photoButton(i,()=>show(i)));
+    for(let i=start;i<end;i++){
+      const button=photoButton(i,()=>show(i));
+      gridLoader?.observe(button.firstElementChild);
+      entries.append(button);
+    }
     grid.append(entries);
     more.hidden=end>=photos.length;
     if(focus)grid.children[start]?.focus();
@@ -300,6 +327,7 @@ async function initAlbum(){
     $('albumHint').textContent=!photos.length?'Album sẽ được bổ sung khi có ảnh.':gridMode
       ?'Chạm ảnh để xem toàn màn hình'
       :photos.length>1?'Vuốt để xem ảnh khác · Chạm ảnh để xem toàn màn hình':'Chạm ảnh để xem toàn màn hình';
+    gridLoader?.disconnect();
     grid.replaceChildren();
     more.hidden=true;
     if(gridMode)appendGridPage();
@@ -374,6 +402,7 @@ async function initAlbum(){
     }
   });
   lightbox.addEventListener('close',()=>{
+    lightboxRequest++;
     if(!gridMode){
       move(current);
       slides.get(active)?.focus({preventScroll:true});
