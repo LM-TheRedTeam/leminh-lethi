@@ -210,6 +210,10 @@ nav a.active {
   box-shadow: 0 10px 27px #21131955;
 }
 
+.story-timeline .story-photo-full img {
+  aspect-ratio: 2 / 3;
+}
+
 .story-timeline .story-copy h3 {
   margin-top: 8px;
 }
