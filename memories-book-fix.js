@@ -139,34 +139,270 @@ async function copyText(text){if(navigator.clipboard&&window.isSecureContext){tr
 function vietnamDay(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const p=Object.fromEntries(parts.map(v=>[v.type,v.value]));return Date.UTC(+p.year,+p.month-1,+p.day);}
 function tick(){const today=vietnamDay();for(const [id,start] of [['loveDays',Date.UTC(2020,7,12)],['marriedDays',Date.UTC(2026,11,20)]]){$(id).textContent=Math.max(0,Math.floor((today-start)/86400000)).toLocaleString('vi-VN');}const year=new Date(today).getUTCFullYear();const next=Date.UTC(Math.max(2027,year),11,20);const upcoming=next<today?Date.UTC(year+1,11,20):next;const n=Math.round((upcoming-today)/86400000);$('anniversary').textContent=n===0?'Hôm nay là kỷ niệm ngày cưới ♥':('Kỷ niệm ngày cưới tiếp theo · 20.12.'+new Date(upcoming).getUTCFullYear());}
 tick();setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
-const categories=[['all','Tất cả'],['proposal','Cầu hôn'],['studio','Ảnh cưới'],['vu-quy','Lễ Vu Quy'],['thanh-hon','Lễ Thành Hôn'],['family','Gia đình & bạn bè'],['behind-the-scenes','Hậu trường']];
-function categoryFor(path){const folders=path.split('/').slice(1,-1);if(folders.length&&categories.some(([key])=>key===folders[0]))return folders[0];if(/proposal|ninh.van/i.test(path))return 'proposal';return 'studio';}
+const albumNames={
+  studio:'Ảnh cưới','vu-quy':'Lễ Vu Quy','thanh-hon':'Lễ Thành Hôn',
+  proposal:'Cầu hôn',family:'Gia đình & bạn bè','behind-the-scenes':'Hậu trường'
+};
+const albumStarters={
+  'vu-quy':'assets/story/don-nang-ve-dinh.webp',
+  'thanh-hon':'assets/story/loi-hen-tram-nam.webp'
+};
+function categoryFor(path){
+  const [,folder,file]=path.split('/');
+  if(file&&Object.hasOwn(albumNames,folder))return folder;
+  return /proposal|ninh.van/i.test(path)?'proposal':'studio';
+}
 const encodePath=p=>p.split('/').map(encodeURIComponent).join('/');
-function validPath(p){return typeof p==='string'&&p.startsWith('album/')&&!p.split('/').some(s=>s==='..'||s==='.')&&/\.(jpe?g|png|webp|avif|gif)$/i.test(p);}
+function validPath(p){
+  return typeof p==='string'&&p.startsWith('album/')&&!p.split('/').some(s=>s==='..'||s==='.')&&/\.(jpe?g|png|webp|avif|gif)$/i.test(p);
+}
 async function initAlbum(){
- let paths=Array.isArray(window.ALBUM_PHOTOS)?window.ALBUM_PHOTOS:[];
- try{const r=await fetch('album-list.json',{cache:'no-cache',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(3500):undefined});if(r.ok){const a=await r.json();if(Array.isArray(a))paths=a;}}catch{}
- const unique=new Map();paths.filter(validPath).forEach(p=>{if(!unique.has(p.toLowerCase()))unique.set(p.toLowerCase(),p);});
- const all=[...unique.values()].map(p=>({path:p,src:encodePath(p),preview:window.ALBUM_PREVIEWS?.[p],category:categoryFor(p)}));
- let photos=[],active=0,current=0,selected='all',gridMode=false,lastAlbumInteraction=0,pointer=null,suppressClick=false,slides=[];
- const gallery=$('gallery'),lightbox=$('lightbox');
- function imageFor(photo,i){const im=new Image();im.src=photo.preview?encodePath(photo.preview):photo.src;if(photo.preview)im.onerror=()=>{im.onerror=null;im.src=photo.src;};im.alt=(categories.find(([key])=>key===photo.category)?.[1]||'Ảnh kỷ niệm')+' '+(i+1);im.draggable=false;im.loading='lazy';im.decoding='async';return im;}
- function wrap(i){return photos.length?(i%photos.length+photos.length)%photos.length:0;}
- function show(i){if(!photos.length)return;current=wrap(i);stopAuto();$('large').src=photos[current].src;$('large').alt='Ảnh '+(current+1)+' / '+photos.length;$('downloadPhoto').href=photos[current].src;$('downloadPhoto').download=photos[current].path.split('/').pop();$('lightboxCount').textContent=(current+1)+' / '+photos.length;if(!lightbox.open)lightbox.showModal();}
- function draw(){slides.forEach((slide,i)=>{let offset=wrap(i-active);if(offset>photos.length/2)offset-=photos.length;const d=Math.abs(offset),old=Number(slide.dataset.offset??offset);if(Math.abs(old-offset)>photos.length/2){slide.classList.add('teleport');requestAnimationFrame(()=>requestAnimationFrame(()=>slide.classList.remove('teleport')));}slide.dataset.offset=offset;slide.style.setProperty('--offset',offset);slide.style.setProperty('--distance',d);slide.style.setProperty('--angle',offset===0?0:offset>0?-19:19);slide.style.zIndex=10-d;slide.style.opacity=d>1?0:d===0?1:.75;slide.style.pointerEvents=d>1?'none':'auto';slide.setAttribute('aria-hidden',String(d>1));slide.tabIndex=d===0?0:-1;slide.setAttribute('aria-current',String(d===0));});$('albumCount').textContent=photos.length?(active+1)+' / '+photos.length:'';}
- function move(i,automatic=false){if(!automatic)lastAlbumInteraction=Date.now();active=wrap(i);draw();}
- function renderGrid(){const grid=$('albumGrid');grid.replaceChildren();if(gridMode)photos.forEach((photo,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Xem ảnh '+(i+1));b.append(imageFor(photo,i));b.onclick=()=>show(i);grid.append(b);});}
- function select(key){selected=key;photos=key==='all'?all:all.filter(p=>p.category===key);active=0;slides=[];gallery.replaceChildren();photos.forEach((photo,i)=>{const b=document.createElement('button');b.type='button';b.className='album-slide';b.setAttribute('aria-label','Xem ảnh '+(i+1));b.append(imageFor(photo,i));b.onclick=()=>{if(!suppressClick)(i===active?show(i):move(i));};slides.push(b);gallery.append(b);});$('albumTotal').textContent=photos.length+' ảnh';$('albumBack').hidden=photos.length<2;$('albumForward').hidden=photos.length<2;$('albumView').hidden=!photos.length;document.querySelectorAll('#albumFilters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===key)));draw();renderGrid();}
- for(const [key,label] of categories){if(key!=='all'&&!all.some(p=>p.category===key))continue;const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.category=key;b.onclick=()=>{stopAuto();select(key);};$('albumFilters').append(b);}
- $('albumView').onclick=()=>{gridMode=!gridMode;stopAuto();$('albumCarousel').hidden=gridMode;$('albumGrid').hidden=!gridMode;$('albumView').textContent=gridMode?'Xem trình chiếu':'Xem tất cả ảnh';$('albumView').setAttribute('aria-expanded',String(gridMode));$('albumHint').textContent=gridMode?'Chạm ảnh để xem toàn màn hình':'Vuốt để xem ảnh khác · Chạm ảnh để xem toàn màn hình';renderGrid();};
- for(const card of document.querySelectorAll('[data-event]')){const p=all.find(x=>x.category===card.dataset.event);if(!p)continue;const img=card.querySelector('img');img.src=p.preview?encodePath(p.preview):p.src;if(p.preview)img.onerror=()=>{img.onerror=null;img.src=p.src;};card.querySelector('.event-photo').hidden=false;const btn=card.querySelector('.event-album');btn.hidden=false;btn.onclick=()=>{select(btn.dataset.category);$('album').scrollIntoView({behavior:'auto'});};}
- select('all');if(!photos.length){$('albumCarousel').hidden=true;$('albumHint').textContent='Album sẽ được bổ sung khi có ảnh.';}
- $('albumBack').onclick=()=>move(active-1);$('albumForward').onclick=()=>move(active+1);
- gallery.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(active+(e.key==='ArrowRight'?1:-1));}});
- gallery.addEventListener('pointerdown',e=>{lastAlbumInteraction=Date.now();pointer={x:e.clientX,y:e.clientY,id:e.pointerId};suppressClick=false;});
- gallery.addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer=null;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){suppressClick=true;move(active+(dx<0?1:-1));setTimeout(()=>suppressClick=false,300);}});gallery.addEventListener('pointercancel',()=>pointer=null);
- setInterval(()=>{const r=gallery.getBoundingClientRect();if(photos.length>1&&!gridMode&&opened&&!document.hidden&&!motionPreference.matches&&!lightbox.open&&Date.now()-lastAlbumInteraction>11000&&r.top<innerHeight&&r.bottom>0&&!gallery.matches(':focus-within')&&!gallery.matches(':hover'))move(active+1,true);},5500);
- $('close').onclick=()=>lightbox.close();$('prev').onclick=()=>show(current-1);$('next').onclick=()=>show(current+1);lightbox.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(current-1);if(e.key==='ArrowRight')show(current+1);});lightbox.addEventListener('close',()=>move(current));let x=0;$('large').addEventListener('touchstart',e=>x=e.changedTouches[0].clientX,{passive:true});$('large').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>45)show(current+(dx<0?1:-1));},{passive:true});
+  let paths=Array.isArray(window.ALBUM_PHOTOS)?window.ALBUM_PHOTOS:[];
+  try{
+    const response=await fetch('album-list.json',{cache:'no-cache',signal:AbortSignal.timeout?.(3500)});
+    if(response.ok){
+      const list=await response.json();
+      if(Array.isArray(list))paths=list;
+    }
+  }catch{}
+  const albums=new Map(Object.keys(albumNames).map(key=>[key,[]]));
+  const seen=new Set();
+  for(const path of paths.filter(validPath)){
+    const normalized=path.toLowerCase();
+    if(seen.has(normalized))continue;
+    seen.add(normalized);
+    const category=categoryFor(path);
+    albums.get(category).push({path,src:encodePath(path),preview:window.ALBUM_PREVIEWS?.[path]});
+  }
+  // Use the published ceremony photo until its album folder contains photos.
+  for(const [category,path] of Object.entries(albumStarters)){
+    if(!albums.get(category).length)albums.get(category).push({path,src:encodePath(path)});
+  }
+
+  const gallery=$('gallery'),lightbox=$('lightbox'),grid=$('albumGrid'),more=$('albumMore');
+  const gridPageSize=24;
+  const coverButtons=[...$('albumCovers').querySelectorAll('button')];
+  const filters=$('albumFilters');
+  for(const category of ['proposal','family','behind-the-scenes']){
+    if(!albums.get(category).length)continue;
+    const button=document.createElement('button');
+    button.type='button';
+    button.dataset.category=category;
+    button.textContent=albumNames[category];
+    button.setAttribute('aria-controls','albumViewer');
+    filters.append(button);
+    coverButtons.push(button);
+  }
+  filters.hidden=!filters.childElementCount;
+
+  let photos=[],selected='studio',active=0,current=0,gridMode=false;
+  let lastInteraction=0,pointer=null,suppressClick=false,suppressTimer;
+  const slides=new Map();
+  const wrap=index=>photos.length?(index%photos.length+photos.length)%photos.length:0;
+
+  function setPhotoSource(img,photo){
+    img.onerror=photo.preview?()=>{
+      img.onerror=null;
+      img.src=photo.src;
+    }:null;
+    img.src=photo.preview?encodePath(photo.preview):photo.src;
+  }
+
+  function photoButton(index,onClick){
+    const button=document.createElement('button'),img=new Image();
+    button.type='button';
+    button.setAttribute('aria-label','Xem ảnh '+(index+1));
+    img.alt='';
+    img.loading='lazy';
+    img.decoding='async';
+    img.draggable=false;
+    setPhotoSource(img,photos[index]);
+    button.append(img);
+    button.onclick=onClick;
+    return button;
+  }
+
+  function show(index){
+    if(!photos.length)return;
+    current=wrap(index);
+    const photo=photos[current];
+    const position=(current+1)+' / '+photos.length;
+    stopAuto();
+    $('large').src=photo.src;
+    $('large').alt=albumNames[selected]+' · '+position;
+    $('downloadPhoto').href=photo.src;
+    $('downloadPhoto').download=photo.path.split('/').pop();
+    $('lightboxCount').textContent=position;
+    if(!lightbox.open)lightbox.showModal();
+  }
+
+  function draw(){
+    if(!photos.length){
+      $('albumCount').textContent='';
+      return;
+    }
+    const offsets=photos.length===1?[0]:photos.length===2?[0,1]:[-1,0,1];
+    const visible=new Map(offsets.map(offset=>[wrap(active+offset),offset]));
+    for(const [index,slide] of slides){
+      if(visible.has(index))continue;
+      slide.remove();
+      slides.delete(index);
+    }
+    for(const [index,offset] of visible){
+      let slide=slides.get(index);
+      if(!slide){
+        slide=photoButton(index,()=>{
+          if(!suppressClick)(index===active?show(index):move(index));
+        });
+        slide.className='album-slide';
+        slides.set(index,slide);
+        gallery.append(slide);
+      }
+      const distance=Math.abs(offset);
+      const previousOffset=Number(slide.dataset.offset??offset);
+      if(Math.abs(previousOffset-offset)>1){
+        slide.classList.add('teleport');
+        requestAnimationFrame(()=>requestAnimationFrame(()=>slide.classList.remove('teleport')));
+      }
+      slide.dataset.offset=offset;
+      slide.style.setProperty('--offset',offset);
+      slide.style.setProperty('--distance',distance);
+      slide.style.setProperty('--angle',offset===0?0:offset>0?-19:19);
+      slide.style.zIndex=10-distance;
+      slide.style.opacity=distance ? .75 : 1;
+      slide.tabIndex=offset===0?0:-1;
+      slide.setAttribute('aria-current',String(offset===0));
+    }
+    $('albumCount').textContent=(active+1)+' / '+photos.length;
+  }
+
+  function move(index,automatic=false){
+    if(!automatic)lastInteraction=Date.now();
+    active=wrap(index);
+    draw();
+  }
+
+  function appendGridPage(focus=false){
+    const start=grid.childElementCount;
+    const end=Math.min(start+gridPageSize,photos.length);
+    const entries=document.createDocumentFragment();
+    for(let i=start;i<end;i++)entries.append(photoButton(i,()=>show(i)));
+    grid.append(entries);
+    more.hidden=end>=photos.length;
+    if(focus)grid.children[start]?.focus();
+  }
+
+  function setGridMode(enabled){
+    gridMode=enabled;
+    const view=$('albumView');
+    $('albumCarousel').hidden=gridMode||!photos.length;
+    $('albumResults').hidden=!gridMode;
+    view.hidden=!photos.length;
+    view.textContent=gridMode?'Về trình chiếu':'Xem tất cả ảnh';
+    view.setAttribute('aria-expanded',String(gridMode));
+    $('albumHint').textContent=!photos.length?'Album sẽ được bổ sung khi có ảnh.':gridMode
+      ?'Chạm ảnh để xem toàn màn hình'
+      :photos.length>1?'Vuốt để xem ảnh khác · Chạm ảnh để xem toàn màn hình':'Chạm ảnh để xem toàn màn hình';
+    grid.replaceChildren();
+    more.hidden=true;
+    if(gridMode)appendGridPage();
+  }
+
+  function select(category){
+    selected=category;
+    photos=albums.get(category);
+    active=0;
+    lastInteraction=Date.now();
+    gallery.replaceChildren();
+    slides.clear();
+    $('albumHeading').textContent=albumNames[category];
+    $('albumTotal').textContent=photos.length+' ảnh';
+    $('albumBack').hidden=photos.length<2;
+    $('albumForward').hidden=photos.length<2;
+    for(const button of coverButtons){
+      button.setAttribute('aria-pressed',String(button.dataset.category===category));
+    }
+    setGridMode(false);
+    draw();
+  }
+
+  for(const button of coverButtons)button.onclick=()=>{
+    stopAuto();
+    select(button.dataset.category);
+  };
+  $('albumView').onclick=()=>{
+    stopAuto();
+    setGridMode(!gridMode);
+  };
+  more.onclick=()=>appendGridPage(true);
+
+  for(const card of document.querySelectorAll('[data-event]')){
+    const category=card.dataset.event;
+    const photo=albums.get(category)?.find(entry=>entry.path.startsWith('album/'));
+    if(!photo)continue;
+    setPhotoSource(card.querySelector('img'),photo);
+    card.querySelector('.event-photo').hidden=false;
+    const button=card.querySelector('.event-album');
+    button.hidden=false;
+    button.onclick=()=>{
+      stopAuto();
+      select(category);
+      $('album').scrollIntoView();
+    };
+  }
+
+  select('studio');
+  $('albumBack').onclick=()=>move(active-1);
+  $('albumForward').onclick=()=>move(active+1);
+  gallery.addEventListener('keydown',event=>{
+    if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+    event.preventDefault();
+    move(active+(event.key==='ArrowRight'?1:-1));
+    if(event.target!==gallery)slides.get(active)?.focus({preventScroll:true});
+  });
+  gallery.addEventListener('pointerdown',event=>{
+    lastInteraction=Date.now();
+    pointer={x:event.clientX,y:event.clientY,id:event.pointerId};
+    suppressClick=false;
+    clearTimeout(suppressTimer);
+  });
+  gallery.addEventListener('pointerup',event=>{
+    if(!pointer||pointer.id!==event.pointerId)return;
+    const dx=event.clientX-pointer.x,dy=event.clientY-pointer.y;
+    pointer=null;
+    if(Math.abs(dx)<=35||Math.abs(dx)<=Math.abs(dy))return;
+    suppressClick=true;
+    move(active+(dx<0?1:-1));
+    suppressTimer=setTimeout(()=>{suppressClick=false;},300);
+  });
+  gallery.addEventListener('pointercancel',()=>{pointer=null;});
+  setInterval(()=>{
+    if(photos.length<2||gridMode||!opened||document.hidden||motionPreference.matches||lightbox.open||Date.now()-lastInteraction<11000)return;
+    const {top,bottom}=gallery.getBoundingClientRect();
+    if(top<innerHeight&&bottom>0&&!gallery.matches(':focus-within, :hover'))move(active+1,true);
+  },c.albumAutoplay);
+
+  $('close').onclick=()=>lightbox.close();
+  $('prev').onclick=()=>show(current-1);
+  $('next').onclick=()=>show(current+1);
+  lightbox.addEventListener('keydown',event=>{
+    if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+      event.preventDefault();
+      show(current+(event.key==='ArrowRight'?1:-1));
+    }
+  });
+  lightbox.addEventListener('close',()=>{
+    if(!gridMode){
+      move(current);
+      slides.get(active)?.focus({preventScroll:true});
+    }
+  });
+  let touchStart=0;
+  $('large').addEventListener('touchstart',event=>{touchStart=event.touches[0].clientX;},{passive:true});
+  $('large').addEventListener('touchend',event=>{
+    const distance=event.changedTouches[0].clientX-touchStart;
+    if(Math.abs(distance)>45)show(current+(distance<0?1:-1));
+  },{passive:true});
 }
 initAlbum().catch(e=>console.warn('Album:',e));
 if(typeof config.video==='string'&&config.video){const v=$('weddingVideo');v.src=config.video;if(config.videoPoster)v.poster=config.videoPoster;$('film').hidden=false;v.addEventListener('play',()=>{stopAuto();pauseMusic();});v.addEventListener('ended',()=>{if(musicWanted)playMusic();});}

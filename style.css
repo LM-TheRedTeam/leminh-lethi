@@ -390,3 +390,103 @@ nav a.active {
     --ornament-y: 0px;
   }
 }
+
+
+.album-covers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2.6vw, 34px);
+  max-width: 980px;
+  margin: 0 auto clamp(28px, 5vw, 52px);
+}
+
+.album-cover {
+  display: grid;
+  min-width: 0;
+  padding: clamp(5px, .9vw, 10px);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fffbf4;
+  color: var(--wine);
+  text-align: left;
+  box-shadow: var(--paper-shadow);
+}
+
+.album-cover img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 54%;
+  background: #ead9c7;
+}
+
+.album-cover span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  padding: 7px 6px 0;
+  font: 400 clamp(20px, 2.35vw, 31px)/1.22 var(--display);
+}
+
+.album-cover span::after {
+  content: "→" / "";
+  font: 400 18px/1 var(--sans);
+}
+
+.album-cover:hover, .album-cover[aria-pressed="true"] {
+  border-color: var(--wine);
+}
+
+.album-cover[aria-pressed="true"] {
+  background: #f5e5de;
+  box-shadow: inset 0 0 0 1px var(--wine), var(--paper-shadow);
+}
+
+.album-viewer {
+  max-width: 1000px;
+  margin: auto;
+  scroll-margin-top: 8px;
+}
+
+.album-toolbar {
+  align-items: end;
+}
+
+.album-toolbar h3 {
+  color: var(--wine);
+}
+
+#albumTotal {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+#albumMore {
+  display: table;
+  margin: 22px auto 0;
+}
+
+@media (max-width: 760px) {
+  .album-covers {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 435px;
+    gap: 10px;
+  }
+
+  .album-cover {
+    grid-template-columns: clamp(64px, 22vw, 100px) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+  }
+
+  .album-cover img {
+    aspect-ratio: 1;
+  }
+
+  .album-cover span {
+    padding: 0 10px 0 0;
+  }
+}
