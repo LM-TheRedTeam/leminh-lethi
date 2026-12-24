@@ -144,7 +144,6 @@ const albumNames={
   proposal:'Cầu hôn',family:'Gia đình & bạn bè','behind-the-scenes':'Hậu trường'
 };
 const albumStarters={
-  'vu-quy':'assets/story/don-nang-ve-dinh.webp',
   'thanh-hon':'assets/story/loi-hen-tram-nam.webp'
 };
 function categoryFor(path){
@@ -162,7 +161,11 @@ async function initAlbum(){
     const response=await fetch('album-list.json',{cache:'no-cache',signal:AbortSignal.timeout?.(3500)});
     if(response.ok){
       const list=await response.json();
-      if(Array.isArray(list))paths=list;
+      if(Array.isArray(list)){
+        // Keep the curated order for known photos and append newly published files.
+        const livePaths=new Set(list);
+        paths=[...paths.filter(path=>livePaths.has(path)),...list];
+      }
     }
   }catch{}
   const albums=new Map(Object.keys(albumNames).map(key=>[key,[]]));
@@ -338,7 +341,9 @@ async function initAlbum(){
 
   for(const card of document.querySelectorAll('[data-event]')){
     const category=card.dataset.event;
-    const photo=albums.get(category)?.find(entry=>entry.path.startsWith('album/'));
+    const eventPhotos=albums.get(category);
+    const cover=$('albumCovers').querySelector('[data-category="'+category+'"] img')?.getAttribute('src');
+    const photo=eventPhotos?.find(entry=>entry.preview===cover)||eventPhotos?.find(entry=>entry.path.startsWith('album/'));
     if(!photo)continue;
     setPhotoSource(card.querySelector('img'),photo);
     card.querySelector('.event-photo').hidden=false;
