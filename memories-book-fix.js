@@ -101,7 +101,7 @@ function playMusic(){
   audio.muted=false;audio.defaultMuted=false;try{audio.volume=1;}catch{}
   if(!audio.paused&&audio.readyState>=3){musicPlaying=true;musicState();musicNotice('');return;}
   musicPending=true;musicNotice('Đang tải nhạc…',5000);const attempt=++playAttempt;
-  function failed(error){if(attempt!==playAttempt)return;musicPending=false;musicPlaying=false;musicState();if(!musicWanted)return;musicNotice(error?.name==='NotAllowedError'?'Chạm nút ♪ để bật nhạc':'Chưa phát được nhạc. Chạm ♪ để thử lại.',6500);}
+  function failed(error){if(attempt!==playAttempt)return;musicPending=false;musicPlaying=false;musicState();if(!musicWanted)return;if(error?.name==='NotAllowedError'){musicNotice('');return;}musicNotice('Chưa phát được nhạc. Chạm ♪ để thử lại.',6500);}
   try{
     const p=audio.play();
     if(p&&typeof p.then==='function')p.then(()=>{if(attempt!==playAttempt)return;musicPending=false;musicPlaying=!audio.paused;musicState();if(musicPlaying)musicNotice('');}).catch(failed);
