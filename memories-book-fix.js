@@ -122,11 +122,12 @@ musicState();
 const RESUME_KEY='wedding-journal-position-v1';
 let saved=null;try{saved=JSON.parse(localStorage.getItem(RESUME_KEY)||'null');}catch{}
 function savePosition(){if(!opened)return;const last=visibleSection();if(!last?.id)return;try{if(last.id==='home'&&scrollY<120)localStorage.removeItem(RESUME_KEY);else localStorage.setItem(RESUME_KEY,JSON.stringify({id:last.id,ratio:Math.max(0,Math.min(1,(scrollY+header.offsetHeight-last.offsetTop)/Math.max(1,last.offsetHeight)))}));}catch{}}
+if(saved?.id==='event')saved={id:'album',ratio:0};
 if(saved&&saved.id!=='home'&&$(saved.id)&&!$(saved.id).hidden)$('resumeBook').hidden=false;
 function openMemoryBook(resume=false){
  if(opened||opening)return;opening=true;bookButton.disabled=true;$('openBookAction').disabled=true;$('resumeBook').disabled=true;playMusic();
  function finish(){document.body.classList.remove('book-pending');main.inert=false;header.inert=false;bookGate.hidden=true;bookGate.inert=true;bookGate.setAttribute('aria-hidden','true');opened=true;opening=false;$('playerControls').hidden=false;autoButton.hidden=motionPreference.matches;
- const hash=location.hash.slice(1),target=resume&&saved?$(saved.id):hash?$(hash):null;
+ const hash=location.hash.slice(1),target=resume&&saved?$(saved.id):hash?$(hash==='event'?'album':hash):null;
  if(target&&!target.hidden){const pos=target.getBoundingClientRect().top+scrollY-header.offsetHeight+(resume?Math.min(1,Math.max(0,Number(saved.ratio)||0))*target.offsetHeight:0);window.scrollTo({top:Math.max(0,pos),behavior:'instant'});}
  else{window.scrollTo({top:0,behavior:'instant'});if(!motionPreference.matches)autoTimer=setTimeout(startAuto,1000);}
  main.setAttribute('tabindex','-1');main.focus({preventScroll:true});}
@@ -331,23 +332,6 @@ async function initAlbum(){
     setGridMode(!gridMode);
   };
   more.onclick=()=>appendGridPage(true);
-
-  for(const card of document.querySelectorAll('[data-event]')){
-    const category=card.dataset.event;
-    const eventPhotos=albums.get(category);
-    const cover=$('albumCovers').querySelector('[data-category="'+category+'"] img')?.getAttribute('src');
-    const photo=eventPhotos?.find(entry=>entry.preview===cover)||eventPhotos?.find(entry=>entry.path.startsWith('album/'));
-    if(!photo)continue;
-    setPhotoSource(card.querySelector('img'),photo);
-    card.querySelector('.event-photo').hidden=false;
-    const button=card.querySelector('.event-album');
-    button.hidden=false;
-    button.onclick=()=>{
-      stopAuto();
-      select(category);
-      $('album').scrollIntoView();
-    };
-  }
 
   select('studio');
   $('albumBack').onclick=()=>move(active-1);
