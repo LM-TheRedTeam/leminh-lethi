@@ -486,6 +486,10 @@ nav a.active {
     aspect-ratio: 1;
   }
 
+  .album-cover[data-category="studio"] img {
+    object-position: 50% 10%;
+  }
+
   .album-cover span {
     padding: 0 10px 0 0;
   }
